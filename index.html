@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cardboard Camera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+    }
+
+    .vr {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    video {
+      width: 50vw;
+      height: 100vh;
+      object-fit: cover;
+    }
+
+    button {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 20px;
+      font-size: 16px;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<button id="flashBtn">Toggle Flash</button>
+
+<div class="vr">
+  <video id="left" autoplay playsinline></video>
+  <video id="right" autoplay playsinline></video>
+</div>
+
+<script>
+  let stream;
+  let track;
+  let torchOn = false;
+
+  async function startCamera() {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { exact: "environment" }
+      }
+    });
+
+    document.getElementById("left").srcObject = stream;
+    document.getElementById("right").srcObject = stream;
+
+    track = stream.getVideoTracks()[0];
+  }
+
+  async function toggleFlash() {
+    if (!track) return;
+
+    const capabilities = track.getCapabilities();
+    if (!capabilities.torch) {
+      alert("Flash not supported on this device/browser");
+      return;
+    }
+
+    torchOn = !torchOn;
+    await track.applyConstraints({
+      advanced: [{ torch: torchOn }]
+    });
+  }
+
+  document.getElementById("flashBtn").onclick = toggleFlash;
+
+  startCamera();
+</script>
+
+</body>
+</html>
